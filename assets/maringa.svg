@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142 223" fill="#fff" role="img" aria-labelledby="title">
+  <title id="title">Maringá FC</title>
+  <g id="monograma">
+    <path d="M2 109H17.5V117a53.5 53.5 0 0 0 107 0v-8H140v8a69 69 0 0 1-138 0Z"/>
+    <path id="m" d="M32.5 2 71 14.5 109.5 2V117C109.5 136 96 151 78.5 154.5V138.5C88 135 94 127 94 117V23.5L71 31 48 23.5V117C48 127 54 135 63.5 138.5V154.5C46 151 32.5 136 32.5 117Z"/>
+    <path d="M2 94V25L63.5 45V61.5L17.5 46.5V94ZM140 94V25L78.5 45V61.5L124.5 46.5V94Z"/>
+  </g>
+  <g id="nome" transform="translate(2 201)" fill="none" stroke="#fff" stroke-width="3.6">
+    <path d="M1.8 19V2.5L7.5 5.5 13 2.5V19"/>
+    <path id="a" d="M19.5 19V6a5 4.5 0 0 1 10 0V19M19.5 10H29.5"/>
+    <path d="M36 19V2H41Q46 2 46 6.5T41 11H36M41 11L47 19M52 0V19M58 19V2L68 17V0"/>
+    <path d="M85 4Q84 1.5 80 1.5Q74 1.5 74 9.5T80 17.5H84V10H80"/>
+    <use href="#a" x="71"/>
+    <path d="M95 2H106M113 19V6Q113 2 118 2H123M113 10H121M136.5 6Q136 1.5 131.5 1.5Q126 1.5 126 9.5T131.5 17.5Q136 17.5 136.5 13"/>
+  </g>
+</svg>

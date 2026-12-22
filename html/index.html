@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sorteio de clubes • 2027</title>
+    <link rel="stylesheet" href="../css/style.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>⚽ SORTEIEX</small>
+          <h1>Sorteio de clubes</h1>
+        </div>
+        <div class="row">
+          <button id="sound">Som ligado</button>
+          <button id="full">Tela cheia</button>
+        </div>
+      </header>
+      <section id="setup" class="columns">
+        <article>
+          <div class="row">
+            <h2>Clubes</h2>
+            <b id="count">
+            </b>
+          </div>
+          <nav id="divisions">
+            <button>Série A</button>
+            <button>Série B</button>
+            <button>Ambos</button>
+          </nav>
+          <div class="row">
+            <button id="all">Selecionar todos</button>
+            <button id="none">Limpar</button>
+          </div>
+          <div id="clubs">
+          </div>
+        </article>
+        <article>
+          <div class="row">
+            <h2>Participantes</h2>
+            <b id="total">
+            </b>
+          </div>
+          <textarea id="names" rows="3" aria-label="Participantes" placeholder="Digite ou cole um nome por linha">
+          </textarea>
+          <button id="add">+ Adicionar</button>
+          <p id="message" role="status">
+          </p>
+          <div id="people">
+          </div>
+          <small>MODO DE REVELAÇÃO</small>
+          <nav id="modes">
+            <button>Automático</button>
+            <button>Manual</button>
+          </nav>
+          <button class="cta" id="start">Iniciar sorteio ▶</button>
+          <p id="hint">
+          </p>
+        </article>
+      </section>
+      <article id="stage" hidden>
+        <b id="progress">
+        </b>
+        <div id="orb">
+        </div>
+        <div id="reveal">
+        </div>
+        <h1 id="player">
+        </h1>
+        <button id="next">Próxima bolinha</button>
+        <button id="skip">Ver resultados</button>
+      </article>
+      <article id="results" hidden>
+        <small id="summary">
+        </small>
+        <h1>Sorteio finalizado</h1>
+        <div id="pairs">
+        </div>
+        <div class="row">
+          <button class="on" id="copy">Copiar resultados</button>
+          <button id="again">Novo sorteio</button>
+        </div>
+        <textarea id="fallback" readonly hidden>
+        </textarea>
+      </article>
+    </main>
+    <script src="../js/gsap.min.js">
+    </script>
+    <script src="../js/app.js">
+    </script>
+  </body>
+</html>
