@@ -4,17 +4,56 @@ const $=id=>document.getElementById(id),make=(tag,t='')=> {
   e.textContent=t;
   return e
 }
+
+const leagues = [
+  {id:'bra.1', name:'Série A', badge:'A'},
+  {id:'bra.2', name:'Série B', badge:'B'},
+  {id:'br', name:'Séries A e B'},
+  {id:'eng.1', name:'Premier League', country:'Inglaterra', badge:'ING'},
+  {id:'esp.1', name:'La Liga', country:'Espanha', badge:'ESP'},
+  {id:'ger.1', name:'Bundesliga', country:'Alemanha', badge:'ALE'},
+  {id:'ita.1', name:'Serie A', country:'Itália', badge:'ITA'},
+  {id:'fra.1', name:'Ligue 1', country:'França', badge:'FRA'},
+  {id:'eu', name:'Todas as 5 ligas'}
+];
+const clubsByIndex = teams.map((name, i) => ({
+  league: i < 20 ? 'bra.1' : 'bra.2',
+  logo: name === 'Maringá' ? 'maringa.svg' : i + '.png'
+}));
+for (const club of europeanClubs) {
+  teams.push(club.name);
+  codes.push(club.code);
+  clubsByIndex.push({league:club.league, logo:'europa/' + club.id + '.png'});
+}
+const leagueOf = i => leagues.find(l => l.id === clubsByIndex[i].league);
+const picker = $('competition');
+leagues.forEach(({name,country}, index) => {
+  const option = new Option(country ? name + ' • ' + country : name, index);
+  $(index < 3 ? 'brOptions' : 'euOptions').append(option);
+});
+picker.onchange = () => {
+  div = Number(picker.value);
+  selectAll();
+};
+function pool() {
+  const id = leagues[div].id;
+  return clubsByIndex.flatMap(({league}, i) => {
+    const brazil = league.startsWith('bra.');
+    const include = id === 'br' ? brazil : id === 'eu' ? !brazil : league === id;
+    return include ? [i] : [];
+  });
+}
 let names=[],div=0,manual=0,mute=false,selected=new Set(),pairs=[],round,tl,ctx
 try {
   let s=JSON.parse(localStorage.draw27);
   if(Array.isArray(s.names)&&s.names.every(n=>typeof n==='string'&&n.trim()))names=s.names;
-  if([0,1,2].includes(s.div))div=s.div;
+  if(Number.isInteger(s.div) && leagues[s.div])div=s.div;
   manual=+!!s.manual;
   mute=!!s.mute
 }
 catch {
 }
-const pool=()=>teams.map((_,i)=>i).filter(i=>div===2||Math.floor(i/20)===div)
+
 function save() {
   try {
     localStorage.draw27=JSON.stringify( {
@@ -33,7 +72,7 @@ function logo(i) {
     e.replaceWith(a)
   }
   ;
-  e.src = teams[i] === 'Maringá' ? '../assets/maringa.svg' : '../assets/' + i + '.png';
+  e.src = '../assets/' + clubsByIndex[i].logo;
   return e
 }
 function update() {
@@ -42,27 +81,22 @@ function update() {
   $('hint').textContent=!names.length?'Adicione participantes para começar.':names.length>selected.size?'Selecione pelo menos '+names.length+' clubes.':names.length+' participantes • '+selected.size+' clubes'
   $('start').disabled=!names.length||names.length>selected.size
   $('sound').textContent=mute?'Som desligado':'Som ligado'
-  for(let [id,v] of [['divisions',div],['modes',manual]])Array.from($(id).children).forEach((e,i)=> {
-    e.classList.toggle('on',i===v);
-    e.onclick=()=> {
-      if(id==='modes') {
-        manual=i;
-        update()
-      }
-      else if(div!==i) {
-        div=i;
-        selectAll()
-      }
-    }
-  })
+  picker.value = div;
+  Array.from($('modes').children).forEach((button, i) => {
+    button.classList.toggle('on', i === manual);
+    button.onclick = () => { manual = i; update(); };
+  });
   save()
 }
 function clubs() {
   $('clubs').replaceChildren()
-  let grid
+  let grid, previousLeague
   for(let i of pool()) {
-    if(i%20===0) {
-      $('clubs').append(make('p',i?'SÉRIE B':'SÉRIE A'));
+    const league = leagueOf(i);
+    if (league !== previousLeague) {
+      previousLeague = league;
+      const title = league.country ? league.country + ' • ' + league.name : league.name;
+      $('clubs').append(make('p', title.toUpperCase()));
       grid=make('div');
       grid.className='grid';
       $('clubs').append(grid)
@@ -244,7 +278,7 @@ $('sound').onclick=()=> {
 }
 $('full').hidden=!document.fullscreenEnabled
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-const label=()=>['Série A','Série B','Séries A e B'][div]+' • 2027'
+const label = () => (div < 3 ? leagues[div].name + ' • 2027' : (leagues[div].country || 'Europa') + ' • ' + leagues[div].name + ' • 2026/27');
 function play() {
   if(round===pairs.length)return finish()
   let [n,i]=pairs[round++],orb=$('orb'),r=$('reveal'),p=$('player')
@@ -325,7 +359,7 @@ function finish() {
   for(let [n,i] of pairs) {
     let row=make('div');
     row.className='item';
-    row.append(logo(i),make('span',n+' — '+teams[i]),make('b',i<20?'A':'B'));
+    row.append(logo(i),make('span',n+' — '+teams[i]),make('b',leagueOf(i).badge));
     $('pairs').append(row)
   }
   $('fallback').hidden=true;

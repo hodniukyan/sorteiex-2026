@@ -2,7 +2,7 @@
 
 Abra index.html diretamente no navegador ou use Live Server no VS Code. A execução é local. Os nomes, a divisão, o som e o modo ficam no navegador. A seleção individual de clubes volta ao padrão ao recarregar.
 
-Os clubes seguem as listas fornecidas pelo usuário. O índice em teams corresponde ao nome do arquivo PNG em assets. Os primeiros 20 formam a Série A. Para substituir um clube, ajuste também codes e o escudo correspondente.
+Os clubes brasileiros seguem as listas fornecidas pelo usuário. O índice em teams corresponde ao nome do arquivo PNG em assets. Os primeiros 20 formam a Série A. Para substituir um clube, ajuste também codes e o escudo correspondente.
 
 GSAP 3.13.0 via jsDelivr. Termos em https://gsap.com/standard-license/
 Escudos da ESPN em https://a.espncdn.com/i/teamlogos/soccer/500/ID.png na sequência abaixo. As marcas pertencem aos respectivos titulares.
@@ -14,3 +14,17 @@ Para testar, use Ambos, adicione um nome por linha e inicie. Ver resultados ence
 Edite html/index.html, css/style.css e js/app.js. O index.html da raiz redireciona para a página principal. A bola em pixel art fica em assets/bola.svg.
 
 O Maringá usa assets/maringa.svg, redesenhado em branco a partir da referência fornecida. O PNG 33 foi mantido como reserva.
+
+## Europa 2026/27
+
+O seletor oferece cinco primeiras divisões e um pote europeu de 96 clubes. O modo Séries A e B continua exclusivo dos 40 clubes brasileiros. A troca de competição seleciona todos os clubes da nova opção e preserva os participantes.
+
+O catálogo js/europa.js guarda os nomes, siglas, ligas e IDs da ESPN. As imagens em assets/europa seguem o padrão https://a.espncdn.com/i/teamlogos/soccer/500/ID.png e são carregadas localmente. Os escudos pertencem aos respectivos titulares.
+
+Fontes para conferência da temporada
+
+- [Inglaterra](https://www.premierleague.com/en/news/4365156)
+- [Espanha](https://laligaupdate.com/clubs-and-squads/la-liga-teams-2026-27/)
+- [Alemanha](https://report.bundesliga.de/2425/de/_assets/downloads/clubs-der-bundesliga-2026-2027-geschaeftsjahresende-2025.pdf)
+- [Itália](https://images.legaseriea.it/image/private/fl_attachment/prd/blpfycdm1ozusg4otblb.pdf)
+- [França](https://www.lfp.fr/assets/L1_MD_2627_CALENDRIER_SOMBRE_920e8f5afd.pdf)

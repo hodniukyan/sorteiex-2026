@@ -234,3 +234,30 @@ p {
     font-size:7vh
   }
 }
+
+label[for="competition"] {
+  display:block;
+  margin:20px 0 7px;
+  color:#c4d6ca;
+  font:bold 14px monospace;
+}
+#competition {
+  width:100%;
+  min-width:0;
+  margin-bottom:16px;
+  padding:12px 8px;
+  background:#091e17;
+  color:#b3fa69;
+  border:1px solid #578261;
+  border-radius:5px;
+  font:700 16px system-ui;
+  cursor:pointer;
+}
+#competition:focus-visible { outline:2px solid #b3fa69 }
+#setup > article, .team { min-width:0 }
+.team { overflow-wrap:anywhere }
+.team img { flex-shrink:0 }
+@media(max-width:360px) {
+  .grid { grid-template-columns:1fr }
+  #competition { font-size:14px }
+}
