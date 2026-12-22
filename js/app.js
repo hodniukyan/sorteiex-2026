@@ -14,7 +14,8 @@ const leagues = [
   {id:'ger.1', name:'Bundesliga', country:'Alemanha', badge:'ALE'},
   {id:'ita.1', name:'Serie A', country:'Itália', badge:'ITA'},
   {id:'fra.1', name:'Ligue 1', country:'França', badge:'FRA'},
-  {id:'eu', name:'Todas as 5 ligas'}
+  {id:'eu', name:'Todas as 5 ligas'},
+  {id:'all', name:'TODOS'}
 ];
 const clubsByIndex = teams.map((name, i) => ({
   league: i < 20 ? 'bra.1' : 'bra.2',
@@ -26,21 +27,12 @@ for (const club of europeanClubs) {
   clubsByIndex.push({league:club.league, logo:'europa/' + club.id + '.png'});
 }
 const leagueOf = i => leagues.find(l => l.id === clubsByIndex[i].league);
-const picker = $('competition');
-leagues.forEach(({name,country}, index) => {
-  const option = new Option(country ? name + ' • ' + country : name, index);
-  $(index < 3 ? 'brOptions' : 'euOptions').append(option);
-});
-picker.onchange = () => {
-  div = Number(picker.value);
-  selectAll();
-};
-function pool() {
-  const id = leagues[div].id;
+function pool(index = div) {
+  const id = leagues[index].id;
   return clubsByIndex.flatMap(({league}, i) => {
     const brazil = league.startsWith('bra.');
     const include = id === 'br' ? brazil : id === 'eu' ? !brazil : league === id;
-    return include ? [i] : [];
+    return id === 'all' || include ? [i] : [];
   });
 }
 let names=[],div=0,manual=0,mute=false,selected=new Set(),pairs=[],round,tl,ctx
@@ -81,7 +73,10 @@ function update() {
   $('hint').textContent=!names.length?'Adicione participantes para começar.':names.length>selected.size?'Selecione pelo menos '+names.length+' clubes.':names.length+' participantes • '+selected.size+' clubes'
   $('start').disabled=!names.length||names.length>selected.size
   $('sound').textContent=mute?'Som desligado':'Som ligado'
-  picker.value = div;
+  if (!$('leagueMenu').hidden) {
+    $('start').disabled = true;
+    $('hint').textContent = 'Escolha uma liga para iniciar o sorteio.';
+  }
   Array.from($('modes').children).forEach((button, i) => {
     button.classList.toggle('on', i === manual);
     button.onclick = () => { manual = i; update(); };
@@ -101,7 +96,7 @@ function clubs() {
       grid.className='grid';
       $('clubs').append(grid)
     }
-    let e=make('button',teams[i]);
+    let e=make('button',clubName(i));
     e.prepend(logo(i));
     e.className='team';
     e.setAttribute('aria-pressed',selected.has(i));
@@ -278,7 +273,7 @@ $('sound').onclick=()=> {
 }
 $('full').hidden=!document.fullscreenEnabled
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-const label = () => (div < 3 ? leagues[div].name + ' • 2027' : (leagues[div].country || 'Europa') + ' • ' + leagues[div].name + ' • 2026/27');
+const label = () => div === 9 ? "Todos os clubes • Brasil e Europa" : (div < 3 ? leagues[div].name + ' • 2027' : (leagues[div].country || 'Europa') + ' • ' + leagues[div].name + ' • 2026/27');
 function play() {
   if(round===pairs.length)return finish()
   let [n,i]=pairs[round++],orb=$('orb'),r=$('reveal'),p=$('player')
@@ -322,7 +317,7 @@ function play() {
     })
     tl.call(()=> {
       orb.hidden=true;
-      r.append(logo(i),make('h1',teams[i]));
+      r.append(logo(i),make('h1',clubName(i)));
       revealSound(reduced)
     },null,reduced?.1:4).fromTo(r, {
       opacity:0
@@ -359,7 +354,7 @@ function finish() {
   for(let [n,i] of pairs) {
     let row=make('div');
     row.className='item';
-    row.append(logo(i),make('span',n+' — '+teams[i]),make('b',leagueOf(i).badge));
+    row.append(logo(i),make('span',n+' — '+clubName(i)),make('b',leagueOf(i).badge));
     $('pairs').append(row)
   }
   $('fallback').hidden=true;
@@ -371,7 +366,7 @@ $('again').onclick=()=> {
   show('setup')
 }
 $('copy').onclick=async()=> {
-  let t=[label(),...pairs.map(([n,i])=>n+' — '+teams[i])].join('\n');
+  let t=[label(),...pairs.map(([n,i])=>n+' — '+clubName(i))].join('\n');
   try {
     await navigator.clipboard.writeText(t);
     $('copy').textContent='Copiado!'
@@ -383,6 +378,80 @@ $('copy').onclick=async()=> {
     f.select()
   }
 }
-selectAll();
-people()
-
+// As opções mantêm os índices já salvos nas preferências.
+const list = $('leagueList');
+const buttons = [];
+let previewIndex = -1;
+function clubName(i) {
+  if (div === 9 && teams[i] === 'Athletic Club') return i < 40 ? 'Athletic Club (MG)' : 'Athletic Bilbao';
+  return teams[i];
+}
+function leagueLogo(index) {
+  const box = make('span');
+  box.className = 'leagueLogo';
+  const ids = {br:['bra.1','bra.2'], eu:['eng.1','esp.1','ger.1','ita.1','fra.1'], all:['bra.1','eng.1','esp.1','ger.1','ita.1','fra.1']};
+  const id = leagues[index].id;
+  const logos = ids[id] || [id];
+  if (logos.length > 1) box.classList.add('multi');
+  for (const key of logos) {
+    const image = make('img');
+    image.alt = '';
+    image.src = '../assets/ligas/' + key + '.png';
+    box.append(image);
+  }
+  return box;
+}
+function highlight(index) {
+  if (previewIndex === index) return;
+  buttons[previewIndex]?.classList.remove('highlight');
+  buttons[index].classList.add('highlight');
+  previewIndex = index;
+  const league = leagues[index];
+  const region = index < 3 ? 'Brasil • 2027' : index === 9 ? 'Brasil e Europa' : (league.country || 'Europa') + ' • 2026/27';
+  const info = make('span');
+  info.append(make('small',region),make('strong',league.name),make('span',pool(index).length+' clubes  •  Entrar →'));
+  $('preview').replaceChildren(leagueLogo(index),info);
+}
+function enterLeague(index) {
+  const changed = index !== div;
+  div = index;
+  $('leagueMenu').hidden = true;
+  $('clubPanel').hidden = false;
+  $('clubTitle').textContent = label();
+  if (changed || !$('clubs').childElementCount) selectAll();
+  else update();
+  $('backLeagues').focus({preventScroll:true});
+  $('backLeagues').scrollIntoView({block:'nearest'});
+}
+leagues.forEach((league,index) => {
+  const button = make('button');
+  button.className = 'leagueRow';
+  const flag = make('span');
+  flag.className = 'flag ' + league.id.split('.')[0];
+  if (index === 9) flag.textContent = '◎';
+  const country = league.country || (index < 3 ? 'Brasil' : index === 8 ? 'Europa' : 'Brasil e Europa');
+  button.setAttribute('aria-label',league.name+', '+country+', '+pool(index).length+' clubes');
+  button.append(leagueLogo(index),make('span',league.name),make('span',pool(index).length),flag);
+  button.onmouseenter = button.onfocus = () => highlight(index);
+  button.onclick = () => enterLeague(index);
+  button.onkeydown = event => {
+    const last = leagues.length - 1;
+    const target = {ArrowDown:Math.min(last,index+1),ArrowUp:Math.max(0,index-1),Home:0,End:last}[event.key];
+    if (typeof target !== 'number') return;
+    event.preventDefault();
+    buttons[target].focus();
+  };
+  buttons.push(button);
+  list.append(button);
+});
+$('preview').onclick = () => enterLeague(previewIndex);
+$('backLeagues').onclick = () => {
+  $('clubPanel').hidden = true;
+  $('leagueMenu').hidden = false;
+  buttons[div].focus();
+  highlight(div);
+  update();
+};
+highlight(div);
+list.scrollTop = buttons[div].offsetTop - list.clientHeight / 2;
+people();

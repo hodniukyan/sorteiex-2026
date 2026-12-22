@@ -20,22 +20,23 @@
       </header>
       <section id="setup" class="columns">
         <article>
-          <div class="row">
-            <h2>Clubes</h2>
-            <b id="count">
-            </b>
-          </div>
-          <label for="competition">Campeonato</label>
-          <select id="competition">
-            <optgroup id="brOptions" label="Brasil • 2027"></optgroup>
-            <optgroup id="euOptions" label="Europa • 2026/27"></optgroup>
-          </select>
-          <div class="row">
-            <button id="all">Selecionar todos</button>
-            <button id="none">Limpar</button>
-          </div>
-          <div id="clubs">
-          </div>
+          <section id="leagueMenu" aria-labelledby="chooseTitle">
+            <h2 id="chooseTitle">Escolha a liga</h2>
+            <button id="preview" type="button"></button>
+            <div id="leagueList" aria-label="Ligas disponíveis" role="group"></div>
+          </section>
+          <section id="clubPanel" hidden>
+            <button id="backLeagues">← Trocar liga</button>
+            <div class="row clubHeading">
+              <h2 id="clubTitle"></h2>
+              <b id="count"></b>
+            </div>
+            <div class="row">
+              <button id="all">Selecionar todos</button>
+              <button id="none">Limpar</button>
+            </div>
+            <div id="clubs"></div>
+          </section>
         </article>
         <article>
           <div class="row">

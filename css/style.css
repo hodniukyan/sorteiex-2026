@@ -235,29 +235,85 @@ p {
   }
 }
 
-label[for="competition"] {
-  display:block;
-  margin:20px 0 7px;
-  color:#c4d6ca;
-  font:bold 14px monospace;
-}
-#competition {
-  width:100%;
-  min-width:0;
-  margin-bottom:16px;
-  padding:12px 8px;
-  background:#091e17;
-  color:#b3fa69;
-  border:1px solid #578261;
-  border-radius:5px;
-  font:700 16px system-ui;
-  cursor:pointer;
-}
-#competition:focus-visible { outline:2px solid #b3fa69 }
 #setup > article, .team { min-width:0 }
 .team { overflow-wrap:anywhere }
 .team img { flex-shrink:0 }
 @media(max-width:360px) {
   .grid { grid-template-columns:1fr }
-  #competition { font-size:14px }
+
+}
+/* Seletor de ligas */
+.clubHeading { margin:18px 0 }
+#preview, .leagueRow {
+  width:100%;
+  display:grid;
+  align-items:center;
+  text-align:left;
+  gap:14px;
+  font-family:system-ui;
+}
+#preview {
+  grid-template-columns:clamp(84px,10vw,126px) 1fr;
+  margin:16px 0 10px;
+  padding:16px;
+  background:linear-gradient(115deg,#204e39 65%,#24583d 65% 70%,#204e39 70%);
+  border:1px solid #629764;
+  border-left:5px solid #b3fa69;
+}
+#preview strong { display:block; font-size:clamp(21px,3vw,34px); line-height:1.05; margin:8px 0 12px }
+#preview small { font-size:12px }
+#preview span span { color:#ffda72 }
+.leagueLogo {
+  display:grid;
+  place-items:center;
+  background:#f8faf4;
+  aspect-ratio:1;
+  padding:8%;
+  border-radius:6px;
+  width:100%;
+  overflow:hidden;
+  grid-template:100% / 100%;
+}
+.leagueLogo img { width:100%; height:100%; min-width:0; min-height:0; object-fit:contain }
+.leagueLogo.multi { grid-template:repeat(2, 1fr) / repeat(3, 1fr); gap:3% }
+.leagueLogo.multi:has(img:nth-child(2):last-child) { grid-template:100% / repeat(2,1fr) }
+#leagueList {
+  position:relative;
+  max-height:clamp(235px,43svh,410px);
+  overflow-y:scroll;
+  scrollbar-gutter:stable;
+  scrollbar-color:#a9f76a #091e17;
+  padding-right:6px;
+}
+#leagueList::-webkit-scrollbar { width:10px }
+#leagueList::-webkit-scrollbar-thumb { background:#a9f76a; border-radius:6px }
+#leagueList::-webkit-scrollbar-track { background:#091e17 }
+.leagueRow {
+  grid-template-columns:38px 1fr auto 30px;
+  background:#16352a;
+  border:0;
+  border-radius:0;
+  padding:8px 14px;
+  font-size:16px;
+  border-left:4px solid transparent;
+}
+.leagueRow:nth-child(even) { background:#1b4032 }
+.leagueRow.highlight { background:#315942; color:#c1ff8a; border-color:#b3fa69 }
+.leagueRow:focus-visible { outline:2px solid white; outline-offset:-2px }
+.leagueRow span:nth-child(3) { font:14px monospace; color:#c4d6ca }
+.flag { width:30px; height:20px; box-shadow:0 0 0 1px #ffffff33; position:relative }
+.flag.bra,.flag.br { background:radial-gradient(circle,#183da2 25%,transparent 27%),#009c3b }
+.flag.bra:before,.flag.br:before { content:""; position:absolute; inset:2px; background:radial-gradient(circle,transparent 32%,#ffdf00 34%); clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%) }
+.flag.eng { background:linear-gradient(transparent 40%,#ce1124 40% 60%,transparent 60%),linear-gradient(90deg,white 43%,#ce1124 43% 57%,white 57%) }
+.flag.esp { background:linear-gradient(#aa151b 25%,#f1bf00 25% 75%,#aa151b 75%) }
+.flag.ger { background:linear-gradient(black 33%,#d00 33% 67%,#ffce00 67%) }
+.flag.ita,.flag.fra { background:linear-gradient(90deg,var(--stripe,#009246) 33%,white 33% 67%,#ce2b37 67%) }
+.flag.fra { --stripe:#002395 }
+.flag.eu { background:radial-gradient(circle,transparent 27%,gold 29% 36%,transparent 38%),#003399 }
+.flag.all { text-align:center; box-shadow:none; font-size:22px; line-height:20px }
+@media(max-width:520px) {
+  .leagueRow { grid-template-columns:32px 1fr auto 30px; gap:8px; font-size:14px; padding:8px 6px }
+  #preview { padding:10px; gap:10px; grid-template-columns:72px 1fr }
+  #preview small { letter-spacing:0; font-size:11px }
+  #preview span span { font-size:12px }
 }

@@ -28,3 +28,5 @@ Fontes para conferência da temporada
 - [Alemanha](https://report.bundesliga.de/2425/de/_assets/downloads/clubs-der-bundesliga-2026-2027-geschaeftsjahresende-2025.pdf)
 - [Itália](https://images.legaseriea.it/image/private/fl_attachment/prd/blpfycdm1ozusg4otblb.pdf)
 - [França](https://www.lfp.fr/assets/L1_MD_2627_CALENDRIER_SOMBRE_920e8f5afd.pdf)
+
+O menu permite navegar com as setas e Enter. TODOS reúne os 136 clubes. Logos em assets/ligas obtidas da ESPN em https://a.espncdn.com/i/leaguelogos/soccer/500/ID.png (Brasil A 85, Brasil B 2299, Inglaterra 23, Espanha 15, Alemanha 10, Itália 12, França 9).
