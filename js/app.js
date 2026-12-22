@@ -145,24 +145,100 @@ function show(id) {
   for(let s of ['setup','stage','results'])$(s).hidden=s!==id;
   scrollTo(0,0)
 }
-function tone(f) {
+const activeSounds = new Set();
+
+function stopSounds() {
+  for (const voice of activeSounds) voice.stop();
+  activeSounds.clear();
+}
+
+function playNotes(notes, speed = 1) {
+  if (mute) return;
   try {
-    if(mute)return;
-    ctx??=new AudioContext();
-    let o=ctx.createOscillator(),g=ctx.createGain();
-    o.frequency.value=f;
-    o.type='square';
-    g.gain.value=.05;
-    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.25);
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime+.26)
-  }
-  catch {
+    ctx ??= new AudioContext();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const start = ctx.currentTime;
+    for (const [offset, hz, duration, volume, wave] of notes) {
+      const voice = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const at = start + offset * speed;
+      const end = at + duration * speed;
+      voice.type = wave;
+      voice.frequency.value = hz;
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(volume, at + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      voice.connect(gain).connect(ctx.destination);
+      activeSounds.add(voice);
+      voice.onended = () => activeSounds.delete(voice);
+      voice.start(at);
+      voice.stop(end);
+    }
+  } catch {
+    // O sorteio continua mesmo sem suporte a áudio.
   }
 }
+
+function tone(hz) {
+  playNotes([[0, hz, 0.25, 0.05, 'square']]);
+}
+
+// Batidas ocas de plástico: ataque de ruído e duas ressonâncias curtas.
+function mixBalls(samples, rate, count) {
+  const duration = samples.length / rate;
+  function hit(time, level) {
+    const first = Math.floor(time * rate);
+    const end = Math.min(samples.length, first + Math.ceil(rate * 0.075));
+    const pitch = 2 * Math.PI * (540 + Math.random() * 420);
+    for (let i = first; i < end; i++) {
+      const t = (i - first) / rate;
+      const click = (Math.random() * 2 - 1) * Math.exp(-t * 620);
+      const shell = Math.sin(pitch * t) + 0.55 * Math.sin(2.36 * pitch * t);
+      samples[i] += level * (click + shell * Math.exp(-t * 90));
+    }
+  }
+  for (let at = 0.015; at < duration - 0.10;) {
+    const speed = 1 - at / duration;
+    const level = (0.045 + Math.random() * 0.055) * (0.5 + speed * 0.5);
+    hit(at, level);
+    if (count > 1 && Math.random() < 0.55) hit(at + 0.019, level * 0.52);
+    at += (0.038 + Math.random() * 0.066) * (1.65 - speed) * (count < 4 ? 1.6 : 1);
+  }
+}
+
+function rollingSound(duration, count) {
+  if (mute) return;
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const rate = ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, Math.round(duration * rate), rate);
+    mixBalls(buffer.getChannelData(0), rate, count);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.onended = () => activeSounds.delete(source);
+    source.start();
+    activeSounds.add(source);
+  } catch {
+    // A animação continua mesmo sem áudio.
+  }
+}
+function revealSound(reduced) {
+  // Arpejo de Ré maior com baixo e acorde final antes do nome.
+  playNotes([
+    [0,     146.83, 0.38, 0.14,  'triangle'],
+    [0,     587.33, 0.19, 0.065, 'square'],
+    [0.09,  739.99, 0.19, 0.06,  'square'],
+    [0.18,  880,    0.22, 0.065, 'square'],
+    [0.31,  293.66, 0.54, 0.13,  'triangle'],
+    [0.31,  739.99, 0.42, 0.045, 'triangle'],
+    [0.31, 1174.66, 0.52, 0.065, 'square'],
+    [0.48, 1174.66, 0.39, 0.019, 'square']
+  ], reduced ? 0.42 : 1);
+}
 $('sound').onclick=()=> {
-  mute=!mute;
+  mute=!mute; if (mute) stopSounds();
   update();
   tone(440)
 }
@@ -198,20 +274,22 @@ function play() {
       ball.style.top=42+d*Math.sin(a)+'%';
       orb.append(ball)
     }
-    tone(320)
+    const spinDuration = 2.6;
+    if (reduced) tone(320);
+    else rollingSound(spinDuration, orb.childElementCount);
     if(!reduced)tl.fromTo(orb, {
       rotation:0
     }, {
-      rotation:720,duration:2.6
+      rotation:720,duration:spinDuration
     },0).to(orb.firstChild, {
       x:'-50%',y:'-65%',scale:3,duration:.65
-    },2.6).to(orb.firstChild, {
+    },spinDuration).to(orb.firstChild, {
       scale:4,opacity:0,duration:.45
     })
     tl.call(()=> {
       orb.hidden=true;
       r.append(logo(i),make('h1',teams[i]));
-      tone(660)
+      revealSound(reduced)
     },null,reduced?.1:4).fromTo(r, {
       opacity:0
     }, {
@@ -239,6 +317,7 @@ $('next').onclick=()=> {
   if(!$('next').hidden)play()
 }
 function finish() {
+  stopSounds();
   tl?.kill();
   show('results');
   $('summary').textContent=label()+' • '+pairs.length+' participantes';
