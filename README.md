@@ -29,4 +29,10 @@ Fontes para conferência da temporada
 - [Itália](https://images.legaseriea.it/image/private/fl_attachment/prd/blpfycdm1ozusg4otblb.pdf)
 - [França](https://www.lfp.fr/assets/L1_MD_2627_CALENDRIER_SOMBRE_920e8f5afd.pdf)
 
-O menu permite navegar com as setas e Enter. TODOS reúne os 136 clubes. Logos em assets/ligas obtidas da ESPN em https://a.espncdn.com/i/leaguelogos/soccer/500/ID.png (Brasil A 85, Brasil B 2299, Inglaterra 23, Espanha 15, Alemanha 10, Itália 12, França 9).
+O menu permite navegar com as setas e Enter. TODOS reúne os 176 clubes. Logos em assets/ligas obtidas da ESPN em https://a.espncdn.com/i/leaguelogos/soccer/500/ID.png (Brasil A 85, Brasil B 2299, Inglaterra 23, Espanha 15, Alemanha 10, Itália 12, França 9).
+
+## América do Sul
+
+O pote América do Sul reúne os 40 clubes selecionados pelo usuário em nove países. Cada país também pode ser sorteado separadamente. Os 40 brasileiros continuam nos grupos anteriores e entram em TODOS junto com os 96 europeus e os 40 novos clubes.
+
+Em js/sul.js, os IDs de escudo seguem a ordem dos nomes em cada país. Arquivos em assets/sul, com escudos da ESPN (https://a.espncdn.com/i/teamlogos/soccer/500/ID.png) e bandeiras do https://flagcdn.com/.
