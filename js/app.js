@@ -16,8 +16,7 @@ const leagues = [
   {id:'fra.1', name:'Ligue 1', country:'França', badge:'FRA'},
   {id:'eu', name:'Todas as 5 ligas'},
   {id:'all', name:'TODOS'},
-  {id:'south', name:'América do Sul', south:true, logos:[5,2683,2675,2688,5264,4816]},
-  ...southGroups
+  {id:'south', name:'CONMEBOL', badge:'CONMEBOL', south:true, logos:[5,2683,2675,2688,5264,4816]}
 ];
 const clubsByIndex = teams.map((name, i) => ({
   league: i < 20 ? 'bra.1' : 'bra.2',
@@ -32,18 +31,17 @@ for (const group of southGroups) {
   southAmericaElite[group.id].forEach((name, i) => {
     teams.push(name);
     codes.push(name.slice(0,3).toUpperCase());
-    clubsByIndex.push({league:group.id, logo:'sul/' + group.logos[i] + '.png'});
+    clubsByIndex.push({league:'south', logo:'sul/' + group.logos[i] + '.png'});
   });
 }
 const europeanIds = new Set(europeanClubs.map(c => c.league));
-const southIds = new Set(southGroups.map(g => g.id));
 const leagueOf = i => leagues.find(l => l.id === clubsByIndex[i].league);
 function pool(index = div) {
   const id = leagues[index].id;
   return clubsByIndex.flatMap(({league}, i) => {
     const brazil = league.startsWith('bra.');
     const include = id === 'br' ? brazil : id === 'eu' ? europeanIds.has(league) :
-      id === 'south' ? southIds.has(league) : league === id;
+      league === id;
     return id === 'all' || include ? [i] : [];
   });
 }
@@ -51,7 +49,11 @@ let names=[],div=0,manual=0,mute=false,selected=new Set(),pairs=[],round,tl,ctx
 try {
   let s=JSON.parse(localStorage.draw27);
   if(Array.isArray(s.names)&&s.names.every(n=>typeof n==='string'&&n.trim()))names=s.names;
-  if(Number.isInteger(s.div) && leagues[s.div])div=s.div;
+  if (Number.isInteger(s.div)) {
+    // As antigas opções por país (11 a 19) agora abrem CONMEBOL.
+    if (s.div >= 11 && s.div <= 19) div = leagues.findIndex(l => l.south);
+    else if (leagues[s.div]) div = s.div;
+  }
   manual=+!!s.manual;
   mute=!!s.mute
 }
@@ -288,7 +290,7 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docum
 function label() {
   const league = leagues[div];
   if (league.id === 'all') return 'Todos os clubes';
-  if (league.south) return league.flag ? 'América do Sul • ' + league.name : league.name;
+  if (league.south) return league.name;
   if (div < 3) return league.name + ' • 2027';
   return (league.country || 'Europa') + ' • ' + league.name + ' • 2026/27';
 }
@@ -429,7 +431,7 @@ function highlight(index) {
   buttons[index].classList.add('highlight');
   previewIndex = index;
   const league = leagues[index];
-  const region = league.south ? (league.flag ? 'América do Sul' : '9 países') : index < 3 ? 'Brasil • 2027' : index === 9 ? 'América do Sul e Europa' : (league.country || 'Europa') + ' • 2026/27';
+  const region = league.south ? 'América do Sul' : index < 3 ? 'Brasil • 2027' : index === 9 ? 'América do Sul e Europa' : (league.country || 'Europa') + ' • 2026/27';
   const info = make('span');
   info.append(make('small',region),make('strong',league.name),make('span',pool(index).length+' clubes  •  Entrar →'));
   $('preview').replaceChildren(leagueLogo(index),info);
@@ -452,9 +454,7 @@ menuOrder.forEach((index,position) => {
   const flag = make('span');
   flag.className = 'flag ' + league.id.split('.')[0];
   if (index === 9) flag.textContent = '◎';
-  if (league.flag) {
-    flag.style.background = 'url("../assets/sul/' + league.flag + '.png") center / cover';
-  } else if (league.south) flag.textContent = '🌎';
+  if (league.south) flag.textContent = '🌎';
   const country = league.south ? 'América do Sul' : league.country || (index < 3 ? 'Brasil' : index === 8 ? 'Europa' : 'América do Sul e Europa');
   button.setAttribute('aria-label',league.name+', '+country+', '+pool(index).length+' clubes');
   button.append(leagueLogo(index),make('span',league.name),make('span',pool(index).length),flag);
